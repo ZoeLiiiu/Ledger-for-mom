@@ -15,6 +15,9 @@ export default function AddRecordForm({ categories, onAdd, defaultDate }: Props)
   const [date, setDate] = useState(defaultDate)
   const [note, setNote] = useState('')
   const [showForm, setShowForm] = useState(false)
+  const [error, setError] = useState('')
+
+  const todayStr = new Date().toISOString().slice(0, 10)
 
   const filteredCats = categories.filter((c) => c.type === type)
 
@@ -29,6 +32,11 @@ export default function AddRecordForm({ categories, onAdd, defaultDate }: Props)
     const num = parseFloat(amount)
     if (!num || num <= 0) return
     if (categoryId === null) return
+    if (date > todayStr) {
+      setError('不能对未来的日期记账')
+      return
+    }
+    setError('')
     onAdd({ type, amount: Math.round(num * 100) / 100, categoryId, date, note: note.trim() })
     reset()
   }
@@ -83,11 +91,16 @@ export default function AddRecordForm({ categories, onAdd, defaultDate }: Props)
         </div>
       </div>
 
+      {error && (
+        <div className="mb-2 text-center text-red-500 text-xs">{error}</div>
+      )}
+
       <div className="flex gap-2 mb-3">
         <input
           type="date"
           value={date}
-          onChange={(e) => setDate(e.target.value)}
+          max={todayStr}
+          onChange={(e) => { setDate(e.target.value); setError('') }}
           className="flex-1 px-3 py-2 bg-gray-50 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-400"
         />
         <input
